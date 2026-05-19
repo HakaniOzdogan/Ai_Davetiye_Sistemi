@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/db/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────
+enum UserRole {
+  PRINTSHOP_OWNER
+  PRINTSHOP_STAFF
+  CUSTOMER
+}
+
+enum OrderStatus {
+  DRAFT
+  AWAITING_APPROVAL
+  APPROVED
+  PRINTING
+  COMPLETED
+  CANCELLED
+}
+
+enum AiGenerationMode {
+  HAZIR_SABLON
+  KISISELLESTIME
+  SIFIRDAN
+}
+
+enum InvitationTone {
+  resmi
+  samimi
+  siirsel
+  geleneksel
+}
+
+enum InvitationLanguage {
+  Turkce
+  Osmanlica
+  Ingilizce
+}
+
+enum ReligiousMode {
+  laik
+  dini
+}
+
+// ─── Models ─────────────────────────────────────────────────────
+
+model PrintShop {
+  id             String   @id @default(uuid())
+  name           String
+  address        String?
+  phone          String?
+  logoUrl        String?
+  selfServiceSlug String  @unique
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  users     User[]
+  orders    Order[]
+  templates Template[]
+
+  @@map("print_shops")
+}
+
+model User {
+  id           String   @id @default(uuid())
+  name         String
+  phone        String   @unique
+  email        String?  @unique
+  passwordHash String
+  role         UserRole
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  printshopId String?
+  printshop   PrintShop? @relation(fields: [printshopId], references: [id])
+
+  refreshTokens RefreshToken[]
+  otpCodes      OtpCode[]
+  orders        Order[]       @relation("CustomerOrders")
+  aiTexts       AiText[]
+
+  notifPrefs Json @default("{\"sms\":{\"orderUpdates\":true,\"approvalReminder\":true},\"email\":{\"orderUpdates\":true,\"pdfReady\":true}}")
+
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(uuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@map("refresh_tokens")
+}
+
+model OtpCode {
+  id        String   @id @default(uuid())
+  phone     String
+  code      String
+  verified  Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@map("otp_codes")
+}
+
+model Template {
+  id           String   @id @default(uuid())
+  name         String
+  category     String   // klasik | modern | romantik | geleneksel | dini
+  thumbnailUrl String?
+  fileUrl      String?
+  isPublic     Boolean  @default(false)
+  layoutData   Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  printshopId String?
+  printshop   PrintShop? @relation(fields: [printshopId], references: [id])
+
+  orders Order[]
+
+  @@map("templates")
+}
+
+model Order {
+  id           String      @id @default(uuid())
+  status       OrderStatus @default(DRAFT)
+  quantity     Int
+  deliveryDate DateTime?
+  notes        String?
+  approvedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  customerId  String
+  customer    User      @relation("CustomerOrders", fields: [customerId], references: [id])
+  printshopId String
+  printshop   PrintShop @relation(fields: [printshopId], references: [id])
+  templateId  String?
+  template    Template? @relation(fields: [templateId], references: [id])
+
+  design  Design?
+  aiTexts AiText[]
+
+  @@map("orders")
+}
+
+model Design {
+  id         String   @id @default(uuid())
+  layoutData Json
+  previewUrl String?
+  pdfUrl     String?
+  version    Int      @default(1)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  orderId String @unique
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@map("designs")
+}
+
+model AiText {
+  id                  String           @id @default(uuid())
+  mode                AiGenerationMode
+  prompt              String
+  generatedText       String
+  finalText           String?
+  editRatio           Float?
+  acceptedWithoutEdit Boolean?
+  qualityScore        Int?             // 1-5
+  durationMs          Int?
+  modelUsed           String
+  temperature         Float
+  isFineTuningReady   Boolean          @default(false)
+  createdAt           DateTime         @default(now())
+
+  orderId String
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId  String
+  user    User   @relation(fields: [userId], references: [id])
+
+  @@map("ai_texts")
+}

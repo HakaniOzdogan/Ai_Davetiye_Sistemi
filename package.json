@@ -1,0 +1,42 @@
+{
+  "name": "davetiyeai",
+  "version": "1.0.0",
+  "private": true,
+  "packageManager": "pnpm@8.15.0",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "test:e2e": "pnpm --filter web test:e2e",
+    "test:coverage": "turbo run test:coverage",
+    "db:migrate": "pnpm --filter api db:migrate",
+    "db:migrate:dev": "pnpm --filter api db:migrate:dev",
+    "db:seed": "pnpm --filter api db:seed",
+    "db:studio": "pnpm --filter api db:studio",
+    "db:reset": "pnpm --filter api db:reset",
+    "minio:setup": "node scripts/minio-setup.mjs",
+    "ft:report": "pnpm --filter api ft:report",
+    "ft:export": "pnpm --filter api ft:export"
+  },
+  "devDependencies": {
+    "turbo": "^1.13.3",
+    "typescript": "^5.4.5",
+    "@types/node": "^20.12.0",
+    "prettier": "^3.2.5",
+    "eslint": "^8.57.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "esbuild": "^0.20.0"
+    }
+  }
+}
