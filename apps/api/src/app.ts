@@ -1,4 +1,5 @@
 import Fastify from 'fastify'
+import { ZodError } from 'zod'
 import cors from '@fastify/cors'
 import helmet from '@fastify/helmet'
 import rateLimit from '@fastify/rate-limit'
@@ -51,6 +52,11 @@ export async function buildApp() {
 
   // Error handler — API_REFERENCE.md §Hata Formatı
   app.setErrorHandler((error, _request, reply) => {
+    if (error instanceof ZodError) {
+      return reply.status(400).send({
+        error: { code: 'VALIDATION_ERROR', message: error.errors[0]?.message ?? 'Geçersiz veri.' },
+      })
+    }
     const statusCode = error.statusCode ?? 500
     app.log.error(error)
     reply.status(statusCode).send({

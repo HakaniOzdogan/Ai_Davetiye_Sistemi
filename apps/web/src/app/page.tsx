@@ -1,13 +1,7 @@
 import { redirect } from 'next/navigation'
-import { getServerSession } from 'next-auth'
-import { authOptions } from './api/auth/[...nextauth]/route'
 
-export default async function HomePage() {
-  const session = await getServerSession(authOptions)
-
-  if (session) {
-    redirect('/orders')
-  } else {
-    redirect('/login')
-  }
+// Middleware zaten token yoksa /login'e yönlendiriyor.
+// Bu sayfa token varsa /orders'a yönlendirir.
+export default function HomePage() {
+  redirect('/orders')
 }

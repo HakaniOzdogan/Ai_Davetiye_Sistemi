@@ -1,5 +1,5 @@
 // Başlangıç verileri — README.md §pnpm db:seed
-import { PrismaClient } from '../db/generated/index.js'
+import { PrismaClient } from '@prisma/client'
 import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()

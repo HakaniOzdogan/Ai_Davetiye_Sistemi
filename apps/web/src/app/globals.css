@@ -2,23 +2,258 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ── DavetiyeAI Tasarım Sistemi v1.0 — CSS Değişkenleri ─────────────────────
+   Kaynak: DavetiyeAI_Tasarim_Sistemi_v1.md §2 ve §10.2
+   ──────────────────────────────────────────────────────────────────────────── */
+
 @layer base {
   :root {
-    --background: 48 100% 97%;
-    --foreground: 240 10% 3.9%;
+    /* Altın */
+    --gold-50:  #FDFAF2; --gold-100: #F9F0D6; --gold-200: #F2DC9E;
+    --gold-300: #E8C55A; --gold-400: #D4A017; --gold-500: #B8860B;
+    --gold-600: #9A6F08; --gold-700: #7C5C2E; --gold-800: #5C4020;
+    --gold-900: #3A2710;
+
+    /* Bej */
+    --bej-50:  #FEFCF8; --bej-100: #FAF6EE; --bej-200: #F3EBD8;
+    --bej-300: #E8DAC0; --bej-400: #D4C4A0; --bej-500: #B8A882;
+    --bej-600: #9A8A65; --bej-700: #7A6A48;
+
+    /* Krem */
+    --krem-50: #FFFEF9; --krem-100: #FFF8E8;
+    --krem-200: #FFF0CC; --krem-300: #FFE49A;
+
+    /* Kahve (Metin) */
+    --kahve-900: #1A1208; --kahve-700: #3D2C14;
+    --kahve-500: #6B4E26; --kahve-300: #A07848; --kahve-100: #D4B896;
+
+    /* Anlamsal */
+    --color-success:      #5A7A3A; --color-success-light: #EDF4E6;
+    --color-warning:      #C47A1A; --color-warning-light: #FEF4E0;
+    --color-error:        #8B3A2A; --color-error-light:   #F9EAE7;
+    --color-info:         #2A5A7A; --color-info-light:    #E6F0F8;
+
+    /* Tipografi */
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-body:    'Inter', system-ui, sans-serif;
+
+    /* Köşe Yarıçapı */
+    --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+    --radius-xl: 16px; --radius-2xl: 24px; --radius-full: 9999px;
+
+    /* Anlamsal Takma Adlar — Açık Mod */
+    --bg-page:      var(--bej-50);
+    --bg-surface:   var(--bej-100);
+    --bg-elevated:  var(--bej-200);
+    --border-light: var(--bej-300);
+    --border-main:  var(--bej-400);
+    --text-primary: var(--kahve-900);
+    --text-body:    var(--kahve-700);
+    --text-muted:   var(--kahve-500);
+    --text-hint:    var(--kahve-300);
+    --accent:       var(--gold-500);
+    --accent-hover: var(--gold-400);
   }
 
+  /* Karanlık Mod §8 */
+  [data-theme="dark"] {
+    --bg-page:     #1A1208;
+    --bg-surface:  #251A0E;
+    --bg-elevated: #2E2010;
+    --border-light: #3D2C14;
+    --border-main:  #5C4020;
+    --text-primary: #F9F0D6;
+    --text-body:    #E8DAC0;
+    --text-muted:   #C4A878;
+    --text-hint:    #A07848;
+    --accent:       #D4A017;
+    --accent-hover: #E8C55A;
+  }
+
+  /* Sıfırlama — siyah ve beyaz yasaklı §2.3 */
   * {
-    @apply border-gray-200;
+    border-color: var(--bej-300);
+  }
+
+  html {
+    color-scheme: light;
   }
 
   body {
-    @apply font-sans;
+    background-color: var(--bg-page);
+    color: var(--text-body);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2 {
+    font-family: var(--font-display);
+    color: var(--text-primary);
+  }
+
+  h3, h4, h5, h6 {
+    font-family: var(--font-body);
+    color: var(--text-primary);
+  }
+
+  /* Odak göstergesi §9.2 */
+  :focus-visible {
+    outline: 2px solid var(--gold-400);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+
+  /* Hareket azaltma §9.3 */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
+
+/* ── Yardımcı Sınıflar ──────────────────────────────────────────────────────── */
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+
+  /* Davetiye önizleme metni — Cormorant Garamond, 400 §3.3 */
+  .font-invite {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 21px;
+    line-height: 1.8;
+  }
+
+  /* Etiket büyük harf — yalnızca küçük etiketlerde §3.3 */
+  .text-label-caps {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  /* Sayfa ve yüzey arka planları */
+  .bg-page     { background-color: var(--bg-page); }
+  .bg-surface  { background-color: var(--bg-surface); }
+  .bg-elevated { background-color: var(--bg-elevated); }
+
+  /* Metin renkleri */
+  .text-primary { color: var(--text-primary); }
+  .text-body    { color: var(--text-body); }
+  .text-muted   { color: var(--text-muted); }
+  .text-hint    { color: var(--text-hint); }
+
+  /* Kenarlık */
+  .border-light { border-color: var(--border-light); }
+  .border-main  { border-color: var(--border-main); }
+}
+
+/* ── Bileşen Katmanı ────────────────────────────────────────────────────────── */
+
+@layer components {
+  /* Davetiye önizleme kartı §5.3 */
+  .card-invite {
+    background-color: var(--krem-100);
+    border: 1px solid var(--krem-300);
+    border-radius: var(--radius-xl);
+    padding: 32px;
+    box-shadow: 0 2px 12px rgba(180, 140, 60, 0.10);
+  }
+
+  /* Standart kart */
+  .card-standard {
+    background-color: var(--bej-100);
+    border: 1px solid var(--bej-300);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+  }
+
+  /* Vurgulu kart */
+  .card-accent {
+    background-color: var(--gold-100);
+    border: 2px solid var(--gold-400);
+    border-radius: var(--radius-lg);
+    padding: 20px 24px;
+  }
+
+  /* Birincil buton §5.1 */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: var(--gold-500);
+    color: var(--krem-50);
+    border: none;
+    border-radius: var(--radius-md);
+    padding: 10px 20px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: background-color 150ms ease, transform 100ms ease;
+  }
+  .btn-primary:hover  { background-color: var(--gold-400); }
+  .btn-primary:active { background-color: var(--gold-600); transform: scale(0.99); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* İkincil buton */
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    background-color: transparent;
+    color: var(--gold-700);
+    border: 1px solid var(--gold-300);
+    border-radius: var(--radius-md);
+    padding: 10px 20px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 150ms ease;
+  }
+  .btn-secondary:hover { background-color: var(--gold-100); }
+  .btn-secondary:active { background-color: var(--gold-200); }
+
+  /* Form input §5.2 */
+  .input-field {
+    width: 100%;
+    background-color: var(--bej-50);
+    border: 1px solid var(--bej-300);
+    border-radius: var(--radius-md);
+    padding: 10px 14px;
+    font-family: var(--font-body);
+    font-size: 14px;
+    color: var(--text-primary);
+    transition: border-color 150ms ease, background-color 150ms ease;
+    height: 40px;
+  }
+  .input-field::placeholder { color: var(--kahve-300); }
+  .input-field:focus {
+    outline: none;
+    border-color: var(--gold-400);
+    background-color: var(--gold-50);
+    box-shadow: 0 0 0 3px rgba(212, 160, 23, 0.12);
+  }
+  .input-field.error {
+    border-color: var(--color-error);
+  }
+
+  /* SSE yazma animasyonu */
+  .typing-cursor::after {
+    content: '|';
+    animation: blink 1s step-end infinite;
+    color: var(--gold-500);
+  }
+  @keyframes blink {
+    from, to { opacity: 1; }
+    50%       { opacity: 0; }
   }
 }

@@ -1,8 +1,7 @@
 'use client'
 
-// ONBOARDING.md §4 — İlerleme Takibi, durum rozet'leri
-// ERROR_STATES.md §2.1 — Boş durum
 import { useQuery } from '@tanstack/react-query'
+import { useSession } from 'next-auth/react'
 import { api } from '@/lib/api'
 import { OrderStatusBadge } from './OrderStatusBadge'
 
@@ -16,13 +15,17 @@ interface Order {
   template: { id: string; name: string; thumbnailUrl: string | null } | null
 }
 
-export function OrderList({ accessToken }: { accessToken: string }) {
+export function OrderList() {
+  const { data: session } = useSession()
+  const token = (session?.user as { accessToken?: string })?.accessToken
+
   const { data, isLoading, error } = useQuery({
     queryKey: ['orders'],
-    queryFn: () => api.get<{ data: Order[] }>('/orders', accessToken),
+    queryFn: () => api.get<{ data: Order[] }>('/orders', token),
+    enabled: !!token,
   })
 
-  if (isLoading) {
+  if (!token || isLoading) {
     return (
       <div className="space-y-3">
         {Array.from({ length: 3 }).map((_, i) => (
@@ -32,7 +35,6 @@ export function OrderList({ accessToken }: { accessToken: string }) {
     )
   }
 
-  // ERROR_STATES.md §6 — Ağ hatası
   if (error) {
     return (
       <div className="bg-red-50 border border-red-200 rounded-xl p-6 text-center">
@@ -47,7 +49,6 @@ export function OrderList({ accessToken }: { accessToken: string }) {
 
   const orders = data?.data ?? []
 
-  // ERROR_STATES.md §2.1 — Matbaacı sipariş listesi boş
   if (orders.length === 0) {
     return (
       <div className="bg-white rounded-xl border border-gray-200 p-12 text-center">
@@ -63,12 +64,6 @@ export function OrderList({ accessToken }: { accessToken: string }) {
           >
             Yeni Sipariş Oluştur
           </a>
-          <button
-            onClick={() => navigator.clipboard.writeText(`${window.location.origin}/order/self-service`)}
-            className="px-4 py-2 border border-gray-300 text-sm font-medium rounded-lg hover:bg-gray-50 transition-colors"
-          >
-            Self-Servis Linki Kopyala
-          </button>
         </div>
       </div>
     )
@@ -96,11 +91,6 @@ export function OrderList({ accessToken }: { accessToken: string }) {
               <p className="text-xs text-gray-400">
                 {new Date(order.createdAt).toLocaleDateString('tr-TR')}
               </p>
-              {order.deliveryDate && (
-                <p className="text-xs text-gray-500 mt-1">
-                  Teslim: {new Date(order.deliveryDate).toLocaleDateString('tr-TR')}
-                </p>
-              )}
             </div>
           </div>
         </a>
